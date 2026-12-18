@@ -1,0 +1,5 @@
+﻿trial,zdanie,czy_jest_znaczace,oczekiwana_odpowiedz,participant_answer,correct,stimulus_onset,response_time,reaction_time
+1,Kot siedzi na parapecie.,1,1,1,1,6.046041600173339,7.01246720016934,0.9664255999960005
+2,Kamień przeczytał gazetę.,0,0,1,0,7.0245415000244975,7.2689513000659645,0.24440980004146695
+3,Pies biega po ogrodzie.,1,1,1,1,7.288394500035793,7.516983900219202,0.22858940018340945
+4,Chmura zjadła kanapkę.,0,0,1,0,7.538888600189239,7.7888533000368625,0.2499646998476237

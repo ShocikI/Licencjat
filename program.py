@@ -1,15 +1,19 @@
+
 import os
-from system.experiment_system import ExperimentSystem
+import tkinter as tk
+
+from system.gui.main_window import MainWindow
+
 
 def main():
-    # Katalog główny projektu
+
     project_dir = os.path.dirname( os.path.abspath(__file__) )
 
-    # Utworzenie systemu
-    system = ExperimentSystem( project_dir )
+    root = tk.Tk()
 
-    # Uruchomienie
-    system.run()
+    app = MainWindow( root, project_dir )
+
+    root.mainloop()
 
 
 if __name__ == "__main__":

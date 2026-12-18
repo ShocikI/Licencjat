@@ -1,0 +1,23 @@
+{
+    "enabled": false,
+    "device": {
+        "manufacturer": "Brain Products",
+        "amplifier_model": "",
+        "recorder_version": ""
+    },
+    "connection": {
+        "type": "brainvision_rcs2",
+        "host": "123.0.0.1",
+        "port": 4213,
+        "timeout": 5.0
+    },
+    "markers": {
+        "enabled": true,
+        "method": "",
+        "mapping": {
+            "TRIAL": "",
+            "CALIBRATION": "",
+            "EXPERIMENT_INTERRUPTED": ""
+        }
+    }
+}

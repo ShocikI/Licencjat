@@ -1,6 +1,6 @@
 {
     "experiment_name": "Eksperyment testowy",
-    "calibration_trials": 2,
+    "calibration_trials": 5,
     "stimulus_settings": {
         "fullscreen": true,
         "screen": 0,
@@ -10,5 +10,10 @@
         "wrap_width": 0.85,
         "text_alignment": "center",
         "units": "height"
+    },
+    "response_settings": {
+        "yes_key": "1",
+        "no_key": "0",
+        "escape_key": "escape"
     }
 }

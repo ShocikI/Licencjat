@@ -1,5 +1,5 @@
 
-from psychopy import visual
+from psychopy import visual, core
 from psychopy.hardware import keyboard
 
 
@@ -13,9 +13,12 @@ class StimulusPresenter:
 
         self.session_clock = session_clock
 
-        self.stimulus_settings = configuration[
-            "stimulus_settings"
-        ]
+        self.stimulus_settings = configuration[ "stimulus_settings" ]
+        
+        self.response_settings = configuration[ "response_settings" ]
+        self.yes_key = self.response_settings["yes_key"]
+        self.no_key = self.response_settings["no_key"]
+        self.escape_key = self.response_settings["escape_key"]
 
         self.stimulus_onset = None
         self.response_time = None
@@ -34,7 +37,7 @@ class StimulusPresenter:
             units=settings["units"]
         )
 
-        self.keyboard = keyboard.Keyboard()
+        self.keyboard = keyboard.Keyboard( clock=self.session_clock )
 
         self.stimulus = visual.TextStim(
             win=self.window,
@@ -53,6 +56,48 @@ class StimulusPresenter:
 
         self.stimulus_onset = self.session_clock.getTime()
 
+
+    def present_instruction(self, instruction_text):
+
+        if self.window is None:
+            self.create_window()
+
+        instruction_stimulus = visual.TextStim(
+            win=self.window,
+            text=instruction_text,
+            color=self.stimulus_settings["text_color"],
+            height=self.stimulus_settings["text_height"],
+            wrapWidth=self.stimulus_settings["wrap_width"],
+            alignText="center",
+            units=self.stimulus_settings["units"]
+        )
+
+        instruction_stimulus.draw()
+        self.window.flip()
+
+        self.keyboard.clearEvents()
+
+        while True:
+
+            keys = self.keyboard.getKeys(
+                keyList=["space", self.escape_key],
+                waitRelease=False,
+                clear=True
+            )
+
+            for key in keys:
+
+                if key.name == self.escape_key:
+                    raise KeyboardInterrupt(
+                        "Eksperyment przerwany przez uczestnika."
+                    )
+
+                if key.name == "space":
+                    return
+
+            core.wait(0.001)
+
+
     # ======================================
     # PREZENTACJA ZDANIA
     # ======================================
@@ -67,60 +112,62 @@ class StimulusPresenter:
         self.stimulus_onset = None
         self.response_time = None
 
+        # Usunięcie wcześniejszych zdarzeń klawiatury
+        self.keyboard.clearEvents()
+
         self.stimulus.draw()
 
-        # Rejestracja czasu podczas flip()
-
-        self.window.callOnFlip(
-            self.record_stimulus_onset
-        )
+        # Rejestracja początku bodźca podczas flip()
+        self.window.callOnFlip( self.record_stimulus_onset )
 
         self.window.flip()
 
         # Oczekiwanie na odpowiedź
+        while True:
 
-        keys = self.keyboard.waitKeys(
-            keyList=["0", "1", "escape"],
-            waitRelease=True,
-            clear=True
-        )
-
-        pressed_key = keys[0].name
-
-        if pressed_key == "escape":
-
-            raise KeyboardInterrupt(
-                "Eksperyment przerwany przez uczestnika."
+            keys = self.keyboard.getKeys(
+                keyList=[ self.yes_key, self.no_key, self.escape_key ],
+                waitRelease=False,
+                clear=True
             )
+            
+            for key in keys:
+                # Odrzucenie klawiszy sprzed początku bodźca
+                if key.rt < self.stimulus_onset:
+                    continue
 
-        participant_answer = int(pressed_key)
+                # Obsługa klawisza przerwania
+                if key.name == self.escape_key:
+                    raise KeyboardInterrupt(
+                        "Eksperyment przerwany przez uczestnika."
+                    )
 
-        # Czas odpowiedzi na wspólnej osi czasu
+                # Rozpoznawanie odpowiedzi
+                if key.name == self.yes_key:
+                    participant_answer = 1
+                elif key.name == self.no_key:
+                    participant_answer = 0
+                else:
+                    continue
 
-        self.response_time = self.session_clock.getTime()
+                # Czas odpowiedzi na wspólnej osi czasu
+                self.response_time = key.rt
 
-        # Czas reakcji względem początku bodźca
+                # Czas reakcji względem początku bodźca
+                reaction_time = ( self.response_time - self.stimulus_onset )
 
-        reaction_time = (
-            self.response_time - self.stimulus_onset
-        )
+                # Usunięcie bodźca
+                self.window.flip()
 
-        # Usunięcie bodźca
+                return {
+                    "participant_answer": participant_answer,
+                    "stimulus_onset": self.stimulus_onset,
+                    "response_time": self.response_time,
+                    "reaction_time": reaction_time
+                }
 
-        self.window.flip()
-
-        return {
-
-            "participant_answer": participant_answer,
-
-            "stimulus_onset": self.stimulus_onset,
-
-            "response_time": self.response_time,
-
-            "reaction_time": reaction_time
-
-        }
-
+            # Krótka przerwa ograniczająca obciążenie CPU 
+            core.wait(0.001)
 
     # ======================================
     # ZAMKNIĘCIE OKNA
